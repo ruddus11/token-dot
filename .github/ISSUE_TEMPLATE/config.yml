@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/ruddus11/token-dot/blob/main/SECURITY.md
+    about: Read this first. Use the Security tab if it offers private reporting. Otherwise open an issue titled "Security contact request" with no details. Never post vulnerability details publicly.

@@ -1,0 +1,34 @@
+name: Feature request
+description: Suggest a change or an addition
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        TokenDot shows usage limits only. It does not switch accounts, calculate cost or log in for you, and requests for those are unlikely to be accepted.
+        Do not post tokens or personal data.
+  - type: checkboxes
+    attributes:
+      label: Checks
+      options:
+        - label: I searched existing issues.
+          required: true
+  - type: textarea
+    attributes:
+      label: Problem
+      description: What are you trying to do, and what gets in the way today?
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Proposed change
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Data source
+      description: For a new account or service, where can the usage be read locally, and is that documented by the vendor?
+  - type: textarea
+    attributes:
+      label: Alternatives you considered

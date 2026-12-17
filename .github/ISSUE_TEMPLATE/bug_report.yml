@@ -1,0 +1,74 @@
+name: Bug report
+description: Something is wrong or missing in TokenDot
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Do not post tokens, credentials, email addresses or personal logs.** Before pasting `--report` output, a screenshot or a log, remove account names, emails and file paths that contain your user name. Usage percentages are fine.
+        Do not post security problems here. See [SECURITY.md](https://github.com/ruddus11/token-dot/blob/main/SECURITY.md) for how to report them privately.
+  - type: checkboxes
+    attributes:
+      label: Checks
+      options:
+        - label: I searched existing issues.
+          required: true
+        - label: I removed tokens, emails and personal paths from everything below.
+          required: true
+  - type: dropdown
+    id: account
+    attributes:
+      label: Affected row
+      multiple: true
+      options:
+        - Claude / Claude 2
+        - Codex / Codex 2
+        - Antigravity (Gemini)
+        - Grok
+        - Notch or panel (layout, hover, click)
+        - Install or first launch
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: What happened
+      description: Include what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1.
+        2.
+  - type: input
+    id: app_version
+    attributes:
+      label: TokenDot version
+      placeholder: "0.1.0, or a commit hash if built from source"
+    validations:
+      required: true
+  - type: input
+    id: macos_version
+    attributes:
+      label: macOS version and Mac model
+      placeholder: "15.2, MacBook Pro 14-inch with notch"
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: Installed from
+      options:
+        - Release zip
+        - Built from source
+  - type: textarea
+    attributes:
+      label: Output of --report (optional)
+      description: "Run `build/TokenDot.app/Contents/MacOS/TokenDot --report` or the same path inside /Applications/TokenDot.app. Redact anything personal first."
+      render: text
+  - type: textarea
+    attributes:
+      label: Screenshots or other details
