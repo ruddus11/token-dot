@@ -2,7 +2,7 @@ import Foundation
 
 /// Gemini quota as reported by `agy usage --json`. No other agy command is ever run.
 enum AntigravityUsage {
-    static let binary = FileManager.default.homeDirectoryForCurrentUser.appending(path: ".local/bin/agy")
+    static let binary = URL(fileURLWithPath: PathSetting.agy.path())
 
     // A logged-out agy must not be able to put a browser or a login window on screen.
     private static let sandbox = #"(version 1)(allow default)(deny lsopen)(deny process-exec (literal "/usr/bin/open") (literal "/usr/bin/osascript"))"#

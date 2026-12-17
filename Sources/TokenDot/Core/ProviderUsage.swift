@@ -1,5 +1,4 @@
 import Foundation
-import CryptoKit
 
 enum ReadFailure: Error {
     case loggedOut, expired, keychain, unreadable, unknownExpiry, invalidData
@@ -93,11 +92,7 @@ private enum Credentials {
     }
 
     private static func claudeData(_ account: Account) throws -> Data {
-        var service = "Claude Code-credentials"
-        if account == .claude2 {
-            let digest = SHA256.hash(data: Data(account.directory.path.utf8))
-            service += "-" + digest.prefix(4).map { String(format: "%02x", $0) }.joined()
-        }
+        let service = account.keychainService(directory: account.directoryPath())
         // The account-specific Keychain item takes precedence over obsolete credential files.
         // Keep its output on an anonymous pipe, away from terminal, arguments and log files.
         let task = Process()

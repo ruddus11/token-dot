@@ -1,4 +1,5 @@
 import Foundation
+import CryptoKit
 
 enum Account: String, CaseIterable, Codable, Identifiable {
     case claude, claude2, codex, codex2, gemini, grok
@@ -18,9 +19,30 @@ enum Account: String, CaseIterable, Codable, Identifiable {
         }
     }
 
-    var directory: URL {
-        let folder = self == .claude2 ? ".claude-acct2" : "." + rawValue
-        return FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(folder)
+    var directory: URL { directory() }
+
+    func directory(env: [String: String] = ProcessInfo.processInfo.environment,
+                   stored: (String) -> String? = PathSetting.preference,
+                   home: String = PathSetting.userHome) -> URL {
+        URL(fileURLWithPath: directoryPath(env: env, stored: stored, home: home), isDirectory: true)
+    }
+
+    func directoryPath(env: [String: String] = ProcessInfo.processInfo.environment,
+                       stored: (String) -> String? = PathSetting.preference,
+                       home: String = PathSetting.userHome) -> String {
+        switch self {
+        case .claude2: PathSetting.claude2.path(env: env, stored: stored, home: home)
+        case .codex2: PathSetting.codex2.path(env: env, stored: stored, home: home)
+        default: home + "/." + rawValue
+        }
+    }
+
+    // Claude Code suffixes the Keychain item of a non-default config folder with a hash of its path.
+    func keychainService(directory: String) -> String {
+        let service = "Claude Code-credentials"
+        guard self == .claude2 else { return service }
+        let digest = SHA256.hash(data: Data(directory.precomposedStringWithCanonicalMapping.utf8))
+        return service + "-" + digest.prefix(4).map { String(format: "%02x", $0) }.joined()
     }
 }
 

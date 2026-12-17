@@ -67,8 +67,47 @@ enum SelfTest {
         do { try testGrok(check) }
         catch { check(false, "Grok fixture") }
         testV4(check)
+        testPaths(check)
         print("\(total - failures)/\(total) passed")
         return failures == 0
+    }
+
+    private static func testPaths(_ check: (Bool, String) -> Void) {
+        let home = "/home/example"
+        let cases: [(PathSetting, String)] = [
+            (.agy, home + "/.local/bin/agy"),
+            (.claude2, home + "/.claude-acct2"),
+            (.codex2, home + "/.codex2"),
+            (.grok, home + "/Library/Application Support/TokenDot/grok.json"),
+        ]
+        check(cases.map(\.0.rawValue) == ["TOKENDOT_AGY", "TOKENDOT_CLAUDE2_DIR", "TOKENDOT_CODEX2_DIR", "TOKENDOT_GROK_FILE"],
+              "path setting names")
+        for (setting, standard) in cases {
+            let key = setting.rawValue
+            func path(_ env: String?, stored: String? = nil) -> String {
+                setting.path(env: env.map { [key: $0] } ?? [:], stored: { _ in stored }, home: home)
+            }
+            check(path(nil) == standard, "\(key) default")
+            check(path("/opt/example/custom") == "/opt/example/custom", "\(key) custom value")
+            check(path("") == standard && path("  ", stored: "/opt/example/stored") == standard, "\(key) empty means default")
+            check(path("~/custom dir") == home + "/custom dir" && path("~") == home, "\(key) tilde expansion")
+            check(path("/opt/~/custom") == "/opt/~/custom", "\(key) only a leading tilde expands")
+            check(path(nil, stored: "~/stored") == home + "/stored", "\(key) app preference without environment")
+            check(path("/opt/example/env", stored: "/opt/example/stored") == "/opt/example/env", "\(key) environment beats preference")
+            check(path(nil, stored: "") == standard, "\(key) empty preference means default")
+        }
+        func service(_ env: [String: String]) -> String {
+            Account.claude2.keychainService(directory: PathSetting.claude2.path(env: env, stored: { _ in nil }, home: home))
+        }
+        check(service([:]) == "Claude Code-credentials-" + "c00b1f8a", "Claude 2 Keychain service for the default folder")
+        check(service(["TOKENDOT_CLAUDE2_DIR": "~/claude-work"]) == "Claude Code-credentials-" + "5b52c203", "Claude 2 Keychain service follows the folder")
+        check(service(["TOKENDOT_CLAUDE2_DIR": "~/claude-work/"]) == service(["TOKENDOT_CLAUDE2_DIR": "/home/example/claude-work"]), "Claude 2 Keychain service ignores tilde and trailing slash")
+        check(Account.claude.keychainService(directory: home + "/.claude") == "Claude Code-credentials", "first Claude Keychain service has no suffix")
+        let env = ["TOKENDOT_CLAUDE2_DIR": "/opt/example/c2", "TOKENDOT_CODEX2_DIR": "/opt/example/x2"]
+        func folder(_ account: Account) -> String { account.directory(env: env, stored: { _ in nil }, home: home).path }
+        check(folder(.claude2) + "/.credentials.json" == "/opt/example/c2/.credentials.json", "Claude 2 credentials file follows the folder")
+        check(folder(.codex2) + "/sessions" == "/opt/example/x2/sessions", "Codex 2 sessions follow the folder")
+        check(folder(.claude) == home + "/.claude" && folder(.codex) == home + "/.codex", "first accounts are not affected")
     }
 
     private final class Box: @unchecked Sendable { var value: Usage? }

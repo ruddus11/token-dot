@@ -2,6 +2,12 @@
 
 # TokenDot
 
+[![License: MIT](https://img.shields.io/github/license/ruddus11/token-dot)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/ruddus11/token-dot)](https://github.com/ruddus11/token-dot/releases)
+[![CI](https://github.com/ruddus11/token-dot/actions/workflows/ci.yml/badge.svg)](https://github.com/ruddus11/token-dot/actions/workflows/ci.yml)
+
+한국어 | [English](README.en.md)
+
 macOS 노치에 붙어 계정별 AI 사용 한도를 보여주는 위젯입니다. Claude, Codex, Antigravity(Gemini), Grok의 5시간·주간 사용률과 초기화 시각을 한 패널에서 확인합니다. 비용이나 예산은 계산하지 않습니다.
 
 ## 주요 기능
@@ -39,19 +45,45 @@ Grok은 `grok.json` 파일이 있어야 표시됩니다. 이 파일은 TokenDot�
 
 ```json
 {
-  "weekly_used_percent": 38.1,
-  "weekly_resets_at": "2026-12-22T10:46:00+09:00",
-  "updated_at": "2026-12-17T14:30:00+09:00",
+  "weekly_used_percent": 42.5,
+  "weekly_resets_at": "2030-01-22T09:00:00+09:00",
+  "updated_at": "2030-01-17T12:00:00+09:00",
   "plan": "SuperGrok",
   "source": "my-script"
 }
 ```
 
-Antigravity는 `agy`가 `~/.local/bin/agy`에 설치되어 있어야 합니다.
+Antigravity는 `agy`가 `~/.local/bin/agy`에 설치되어 있어야 합니다(경로는 환경변수로 바꿀 수 있습니다. 아래 ‘설정’ 참고).
 
-## 설치와 빌드
+Claude 사용량 조회에 쓰는 엔드포인트는 Anthropic 공개 문서에 없는 비공식 경로입니다. Anthropic이 바꾸거나 막으면 Claude 값이 조회되지 않을 수 있습니다.
 
-요구사항은 macOS 14 이상과 Xcode의 Swift 도구입니다.
+Codex 값은 실시간 조회가 아니라 가장 최근 세션 로그에 기록된 값입니다. Codex를 한동안 쓰지 않았다면 오래된 값일 수 있고, 이 경우 ‘N일 전 기록’처럼 표시됩니다.
+
+### Grok 값 갱신
+
+`tools/update-grok-json.sh` 스크립트로 `grok.json`을 만들거나 갱신할 수 있습니다. 사용법은 [tools/GROK.md](tools/GROK.md)를 참고하세요. 위 예시의 값은 모두 가상입니다.
+
+## 설치
+
+요구사항은 macOS 14 이상입니다. 소스 빌드에는 Xcode의 Swift 도구도 필요합니다.
+
+### 릴리스에서 받기
+
+1. [Releases](https://github.com/ruddus11/token-dot/releases)에서 v0.1.0의 `TokenDot-0.1.0-macos.zip`을 받습니다.
+2. 더블클릭해 압축을 풀고 `TokenDot.app`을 원하는 곳(예: `/Applications`)으로 옮깁니다.
+3. 앱을 엽니다.
+
+임시 서명(ad-hoc)만 되어 있고 Apple 공증을 받지 않았으므로, 처음 열 때 Gatekeeper가 막습니다. 아래 중 하나로 여세요.
+
+- macOS 14 이하: Finder에서 앱을 오른쪽 클릭(또는 Control-클릭)하고 ‘열기’를 선택한 뒤 대화상자에서 다시 ‘열기’를 누릅니다.
+- macOS 15 이상: 오른쪽 클릭 > 열기로는 더 이상 우회되지 않습니다. 앱을 한 번 열어 경고가 뜬 뒤 시스템 설정 > 개인정보 보호 및 보안 아래쪽의 해당 앱 항목에서 ‘그래도 열기’(영문 Open Anyway, OS 버전에 따라 문구가 조금 다를 수 있습니다)를 누르고 암호나 Touch ID로 확인합니다.
+- 터미널: 격리 속성을 제거하면 경고 없이 열립니다. 경로는 실제 위치로 바꾸세요.
+
+```sh
+xattr -d com.apple.quarantine /Applications/TokenDot.app
+```
+
+### 소스에서 빌드
 
 ```sh
 git clone https://github.com/ruddus11/token-dot.git
@@ -61,6 +93,34 @@ open build/TokenDot.app
 ```
 
 `build.sh`는 release 빌드 후 임시 서명(ad-hoc)한 `build/TokenDot.app`을 만듭니다. 실행하지는 않습니다. 이미 `build/TokenDot.app`이 있으면 휴지통으로 옮기고 새로 만든 앱으로 교체합니다.
+
+## 설정
+
+기본 경로가 다른 환경이면 다음 환경변수로 바꿀 수 있습니다.
+
+| 환경변수 | 의미 | 기본값 |
+|---|---|---|
+| `TOKENDOT_AGY` | `agy` 실행 파일 | `~/.local/bin/agy` |
+| `TOKENDOT_CLAUDE2_DIR` | 두 번째 Claude 설정 폴더 | `~/.claude-acct2` |
+| `TOKENDOT_CODEX2_DIR` | 두 번째 Codex 폴더 | `~/.codex2` |
+| `TOKENDOT_GROK_FILE` | `grok.json` 위치 | `~/Library/Application Support/TokenDot/grok.json` |
+
+Finder나 로그인 항목으로 연 앱에는 셸(`.zshrc` 등)에서 설정한 환경변수가 전달되지 않습니다. 환경변수를 쓰려면 다음 중 하나를 쓰세요.
+
+- 터미널에서 `open --env TOKENDOT_AGY=/path/to/agy /Applications/TokenDot.app`처럼 실행합니다. 이 방법은 그 실행에만 적용됩니다.
+- `launchctl setenv TOKENDOT_AGY /path/to/agy`로 설정한 뒤 앱을 다시 엽니다. 이후 실행하는 앱에 전달되지만 재부팅하면 사라지므로, 계속 쓰려면 로그인 때 이 명령을 실행하는 LaunchAgent가 필요합니다.
+
+앱 환경설정으로 지정하는 방법도 있습니다. 환경변수가 있으면 환경변수가 우선하고, 이 방법은 Finder나 로그인 항목으로 연 앱에도 유지됩니다. 키는 위 표의 환경변수 이름과 같습니다.
+
+```sh
+defaults write local.tokendot.app TOKENDOT_AGY /path/to/agy
+```
+
+해제하려면 다음과 같이 지웁니다.
+
+```sh
+defaults delete local.tokendot.app TOKENDOT_AGY
+```
 
 ## 사용법
 
@@ -87,6 +147,13 @@ SwiftUI와 AppKit으로 만든 단일 실행 파일입니다.
 - `Sources/TokenDot/UI`: 노치 위치 계산, 창과 이벤트 처리, 행 레이아웃
 
 Codex는 로그의 끝에서부터 가장 최근의 유효한 `rate_limits`만 읽고, 없는 기간을 과거 기록으로 채우지 않습니다. Claude와 Antigravity는 조회 결과(사용률과 시각)만 `~/Library/Application Support/TokenDot/cache/`에 저장해 앱과 `--report`가 공유하며, 간격 안에서는 다시 조회하지 않습니다.
+
+## 하지 않는 일
+
+- 계정 전환이나 작업 분배를 하지 않습니다. 사용률을 보여 줄 뿐 어떤 계정을 쓸지는 정하지 않습니다.
+- 비용이나 예산을 계산하지 않습니다.
+- 로그인, 토큰 갱신을 하지 않습니다. 각 도구(Claude, Codex, `agy`)에는 직접 로그인해 두어야 합니다.
+- Grok 값을 직접 가져오지 않습니다. `grok.json`을 갱신하는 일은 사용자 몫입니다.
 
 ## 개인정보
 

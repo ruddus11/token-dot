@@ -9,8 +9,7 @@ enum GrokUsage {
         let source: String
     }
 
-    private static let file = URL.applicationSupportDirectory
-        .appending(path: "TokenDot/grok.json")
+    private static let file = URL(fileURLWithPath: PathSetting.grok.path())
 
     static func read(from url: URL = file) -> Usage {
         // The bot owns this file. A partial update can be retried on the next poll.
