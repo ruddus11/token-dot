@@ -1,0 +1,45 @@
+# Build output
+.build/
+build/
+DerivedData/
+*.app
+*.dSYM/
+.swiftpm/
+xcuserdata/
+*.xcuserstate
+
+# macOS
+.DS_Store
+
+# Python
+__pycache__/
+*.pyc
+
+# Secrets and credentials
+.env
+.env.*
+.credentials.json
+auth.json
+
+# Local usage data
+grok.json
+cache/
+*.jsonl
+
+# Prompts, logs, local runner output
+prompt*.txt
+.prompt*
+run*.log
+.run*
+last*.txt
+*.log
+
+# Internal work records
+PUBLISH-PREP*.md
+RESULT*.md
+GAPS*.md
+RESUME*.md
+REFERENCES.md
+
+# Raw development captures (README images live in docs/)
+Screenshots/
